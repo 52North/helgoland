@@ -10,13 +10,13 @@
     <div class="input-group-prepend">
       <span class="input-group-text">{{'basic-auth.username' | translate}}</span>
     </div>
-    <input type="text" [(ngModel)]="username" class="form-control">
+    <input type="text" [(ngModel)]="username" class="form-control" autocomplete="username">
   </div>
   <div class="input-group">
     <div class="input-group-prepend">
       <span class="input-group-text">{{'basic-auth.password' | translate}}</span>
     </div>
-    <input type="text" [(ngModel)]="password" class="form-control">
+    <input type="password" [(ngModel)]="password" class="form-control" autocomplete="current-password">
   </div>
 </div>
 <div class="modal-footer">
