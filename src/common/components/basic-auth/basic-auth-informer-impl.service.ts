@@ -35,6 +35,13 @@ export class BasicAuthInformerImplService implements BasicAuthInformer {
           observer.next(false);
           observer.complete();
         }
+      }, () => {
+        // Modal dismissed via the close button or Escape key: ng-bootstrap
+        // rejects the result promise in that case. Without this handler the
+        // observable never emits and the intercepted HTTP request hangs
+        // forever, so report the dismissal like a cancel.
+        observer.next(false);
+        observer.complete();
       });
     });
   }
