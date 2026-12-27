@@ -10,4 +10,4 @@ if (environment.production) {
 
 Promise.all([settingsPromise]).then((config: any) => {
   platformBrowserDynamic().bootstrapModule(AppModule).catch(err => console.log(err));
-});
+}).catch(err => console.error(err));
