@@ -46,4 +46,22 @@ describe('TimeseriesDiagramPermalink', () => {
         validate({ time: '|' });
         expect(setTimespan).not.toHaveBeenCalled();
     });
+
+    it('ignores a missing start instead of treating it as zero', () => {
+        validate({ time: '|1577923200000' });
+        expect(setTimespan).not.toHaveBeenCalled();
+    });
+
+    it('ignores a missing end instead of treating it as zero', () => {
+        validate({ time: '1577836800000|' });
+        expect(setTimespan).not.toHaveBeenCalled();
+    });
+
+    it('applies a literal zero start', () => {
+        validate({ time: '0|1577923200000' });
+        expect(setTimespan).toHaveBeenCalledTimes(1);
+        const timespan = setTimespan.calls.mostRecent().args[0] as Timespan;
+        expect(timespan.from).toBe(0);
+        expect(timespan.to).toBe(1577923200000);
+    });
 });

@@ -24,6 +24,12 @@ describe('ProfilesCombiViewPermalink', () => {
         expect(options[0].timestamp).toBe(1577836800000);
     });
 
+    it('keeps the saved selection when the time parameter is blank', () => {
+        validate({ id: 'some-id', time: ' ' });
+        expect(removeAllDatasets).not.toHaveBeenCalled();
+        expect(addDataset).not.toHaveBeenCalled();
+    });
+
     it('keeps the saved selection when the time parameter is not numeric', () => {
         validate({ id: 'some-id', time: 'abc' });
         expect(removeAllDatasets).not.toHaveBeenCalled();

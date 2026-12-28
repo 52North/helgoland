@@ -60,7 +60,8 @@ export class TimeseriesService extends RenderingHintsDatasetService<DatasetOptio
         // A corrupted persisted timespan (e.g. {"from":null,"to":null}, which
         // is how a NaN timespan survives JSON storage) must not be restored,
         // otherwise the diagram stays broken on every start.
-        this.timespan = loadedTimespan && isFinite(loadedTimespan.from) && isFinite(loadedTimespan.to)
+        this.timespan = loadedTimespan && typeof loadedTimespan.from === 'number' && isFinite(loadedTimespan.from)
+            && typeof loadedTimespan.to === 'number' && isFinite(loadedTimespan.to)
             && loadedTimespan.from < loadedTimespan.to ? loadedTimespan : this.initTimespan();
     }
 

@@ -46,7 +46,7 @@ export class TimeseriesDiagramPermalink extends PermalinkService<void> {
             }
             if (params[PARAM_TIME]) {
                 const time = (params[PARAM_TIME] as string).split(TIME_SEPERATOR);
-                if (time.length === 2) {
+                if (time.length === 2 && time[0].trim() !== '' && time[1].trim() !== '') {
                     const start = Number(time[0]);
                     const end = Number(time[1]);
                     // Only apply a well-formed, increasing timespan. An invalid

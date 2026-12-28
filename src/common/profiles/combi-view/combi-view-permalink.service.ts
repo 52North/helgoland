@@ -32,7 +32,7 @@ export class ProfilesCombiViewPermalink extends PermalinkService<void> {
                 const time: number = Number(params[PARAM_TIME]);
                 // Ignore a malformed time value instead of wiping the saved
                 // selection and persisting an option with a NaN timestamp.
-                if (isFinite(time)) {
+                if (params[PARAM_TIME].trim() !== '' && isFinite(time)) {
                     this.combiSrvc.removeAllDatasets();
                     const options = new TimedDatasetOptions(id, this.color.getColor(), time);
                     this.combiSrvc.addDataset(id, [options]);
