@@ -38,11 +38,16 @@ export class TimeseriesDiagramPermalink extends PermalinkService<void> {
     public validatePeramlink(): void {
         this.activatedRoute.queryParams.subscribe(params => {
             if (params[PARAM_IDS]) {
-                this.timeseriesSrvc.removeAllDatasets();
-                const ids = (params[PARAM_IDS] as string).split(ID_SEPERATOR);
-                ids.forEach(id => {
-                    this.timeseriesSrvc.addDataset(id);
-                });
+                const ids = (params[PARAM_IDS] as string).split(ID_SEPERATOR).filter(id => id !== '');
+                // Only replace the saved selection when the permalink contains
+                // at least one usable id, so a malformed link (e.g. ?ids=!!)
+                // cannot wipe it or persist an empty dataset id.
+                if (ids.length > 0) {
+                    this.timeseriesSrvc.removeAllDatasets();
+                    ids.forEach(id => {
+                        this.timeseriesSrvc.addDataset(id);
+                    });
+                }
             }
             if (params[PARAM_TIME]) {
                 const time = (params[PARAM_TIME] as string).split(TIME_SEPERATOR);

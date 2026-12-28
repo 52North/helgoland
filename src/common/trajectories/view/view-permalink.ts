@@ -22,7 +22,11 @@ export class TrajectoriesViewPermalink extends PermalinkService<void> {
     public validatePeramlink(): void {
         this.activatedRoute.queryParamMap.subscribe(map => {
             if (map.has(PARAM_IDS)) {
-                const ids = map.get(PARAM_IDS).split(PARAM_ID_SEPERATOR);
+                const ids = map.get(PARAM_IDS).split(PARAM_ID_SEPERATOR).filter(entry => entry !== '');
+                // Only replace the saved selection when the permalink contains
+                // at least one usable id, so a malformed link (e.g. ?id=|)
+                // cannot wipe it or persist an empty dataset id.
+                if (ids.length === 0) { return; }
                 this.trajectories.removeAllDatasets();
                 ids.forEach(entry => {
                     const option = new DatasetOptions(entry, this.color.getColor());
