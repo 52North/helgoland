@@ -40,19 +40,31 @@ export class ProfilesDiagramPermalink extends PermalinkService<void> {
     public validatePeramlink(): void {
         this.activatedRoute.queryParams.subscribe(params => {
             if (params[PARAM_PROFILES]) {
-                this.profilesSrvc.removeAllDatasets();
                 const parameters: Array<string> = params[PARAM_PROFILES].split(PARAM_BLOCK_SEPERATOR);
+                const entries: Array<{ internalId: string, options: Array<TimedDatasetOptions> }> = [];
                 parameters.forEach(param => {
                     const profileParam = param.split(PARAM_SEPERATOR);
                     if (profileParam.length === 2) {
                         const internalId = profileParam[0];
-                        const timestamps = profileParam[1].split(PARAM_TIME_SEPERATOR);
-                        const options = timestamps.map(timestamp => {
-                            return new TimedDatasetOptions(internalId, this.color.getColor(), parseInt(timestamp, 10));
-                        });
-                        this.profilesSrvc.addDataset(internalId, options);
+                        const timestamps = profileParam[1].split(PARAM_TIME_SEPERATOR)
+                            .filter(timestamp => timestamp.trim() !== '')
+                            .map(timestamp => Number(timestamp))
+                            .filter(timestamp => isFinite(timestamp));
+                        if (timestamps.length > 0) {
+                            const options = timestamps.map(timestamp => {
+                                return new TimedDatasetOptions(internalId, this.color.getColor(), timestamp);
+                            });
+                            entries.push({ internalId, options });
+                        }
                     }
                 });
+                // Only replace the saved selection when the permalink contains
+                // at least one usable entry, so a malformed link cannot wipe
+                // it or persist options with NaN timestamps.
+                if (entries.length > 0) {
+                    this.profilesSrvc.removeAllDatasets();
+                    entries.forEach(entry => this.profilesSrvc.addDataset(entry.internalId, entry.options));
+                }
             }
         });
     }

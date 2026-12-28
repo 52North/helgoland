@@ -47,9 +47,16 @@ export class TimeseriesDiagramPermalink extends PermalinkService<void> {
             if (params[PARAM_TIME]) {
                 const time = (params[PARAM_TIME] as string).split(TIME_SEPERATOR);
                 if (time.length === 2) {
-                    const start = parseInt(time[0], 10);
-                    const end = parseInt(time[1], 10);
-                    this.timeseriesSrvc.setTimespan(new Timespan(start, end));
+                    const start = Number(time[0]);
+                    const end = Number(time[1]);
+                    // Only apply a well-formed, increasing timespan. An invalid
+                    // value (e.g. from a truncated or hand-edited permalink) must
+                    // not replace the current timespan, because setTimespan()
+                    // persists it and a NaN timespan would be stored as
+                    // {"from":null,"to":null} and reloaded on every start.
+                    if (isFinite(start) && isFinite(end) && start < end) {
+                        this.timeseriesSrvc.setTimespan(new Timespan(start, end));
+                    }
                 }
             } else if (params[PARAM_DEFINED_TIME]) {
                 const definedTime = params[PARAM_DEFINED_TIME] as DefinedTimespan;
