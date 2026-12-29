@@ -28,11 +28,16 @@ export class ProfilesCombiViewPermalink extends PermalinkService<void> {
     public validatePeramlink(): void {
         this.activatedRoute.queryParams.subscribe(params => {
             if (params[PARAM_ID] && params[PARAM_TIME]) {
-                this.combiSrvc.removeAllDatasets();
                 const id = params[PARAM_ID];
                 const time: number = parseInt(params[PARAM_TIME], 10);
-                const options = new TimedDatasetOptions(id, this.color.getColor(), time);
-                this.combiSrvc.addDataset(id, [options]);
+                // Only replace the saved selection when the permalink time is
+                // usable, so a malformed link (e.g. ?id=some-id&time=abc)
+                // cannot wipe it or persist a NaN timestamp.
+                if (!isNaN(time)) {
+                    this.combiSrvc.removeAllDatasets();
+                    const options = new TimedDatasetOptions(id, this.color.getColor(), time);
+                    this.combiSrvc.addDataset(id, [options]);
+                }
             }
         });
     }
