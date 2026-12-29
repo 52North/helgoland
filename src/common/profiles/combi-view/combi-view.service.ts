@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { DatasetService, LocalStorage, TimedDatasetOptions } from '@helgoland/core';
 
+import { hasInternalId, loadPersistedArray, loadPersistedIds } from './../../persisted-dataset-state';
+
 const COMBI_PROFILES_OPTIONS_CACHE_PARAM = 'combiProfilesOptions';
 const COMBI_PROFILES_IDS_CACHE_PARAM = 'combiProfilesIds';
 
@@ -34,8 +36,9 @@ export class ProfilesCombiService extends DatasetService<Array<TimedDatasetOptio
     }
 
     protected loadState(): void {
-        this.datasetIds = this.localStorage.loadArray<string>(COMBI_PROFILES_IDS_CACHE_PARAM) || [];
-        const options = this.localStorage.loadArray<Array<TimedDatasetOptions>>(COMBI_PROFILES_OPTIONS_CACHE_PARAM) || [];
-        options.forEach(e => this.datasetOptions.set(e[0].internalId, e));
+        this.datasetIds = loadPersistedIds(this.localStorage, COMBI_PROFILES_IDS_CACHE_PARAM);
+        loadPersistedArray<Array<TimedDatasetOptions>>(this.localStorage, COMBI_PROFILES_OPTIONS_CACHE_PARAM)
+            .filter(e => Array.isArray(e) && e.length > 0 && hasInternalId(e[0]))
+            .forEach(e => this.datasetOptions.set(e[0].internalId, e));
     }
 }

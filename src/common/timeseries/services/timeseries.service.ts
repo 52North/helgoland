@@ -11,6 +11,7 @@ import {
 } from '@helgoland/core';
 import { duration, MomentInputObject } from 'moment';
 
+import { hasInternalId, loadPersistedArray, loadPersistedIds } from './../../persisted-dataset-state';
 import { HelgolandSettings } from './../../settings/helgoland-settings';
 
 const TIMESERIES_OPTIONS_CACHE_PARAM = 'timeseriesOptions';
@@ -53,10 +54,23 @@ export class TimeseriesService extends RenderingHintsDatasetService<DatasetOptio
     }
 
     protected loadState(): void {
-        const options = this.localStorage.loadArray<DatasetOptions>(TIMESERIES_OPTIONS_CACHE_PARAM);
-        if (options) { options.forEach(e => this.datasetOptions.set(e.internalId, e)); }
-        this.datasetIds = this.localStorage.loadArray<string>(TIMESERIES_IDS_CACHE_PARAM) || [];
-        this.timespan = this.timeSrvc.loadTimespan(TIME_CACHE_PARAM) || this.initTimespan();
+        loadPersistedArray<DatasetOptions>(this.localStorage, TIMESERIES_OPTIONS_CACHE_PARAM)
+            .filter(hasInternalId)
+            .forEach(e => this.datasetOptions.set(e.internalId, e));
+        this.datasetIds = loadPersistedIds(this.localStorage, TIMESERIES_IDS_CACHE_PARAM);
+        this.timespan = this.loadPersistedTimespan();
+    }
+
+    private loadPersistedTimespan(): Timespan {
+        try {
+            const timespan = this.timeSrvc.loadTimespan(TIME_CACHE_PARAM);
+            if (timespan && isFinite(timespan.from) && isFinite(timespan.to)) {
+                return timespan;
+            }
+        } catch (e) {
+            // corrupted persisted timespan: fall through to the default
+        }
+        return this.initTimespan();
     }
 
     private initTimespan(): Timespan {
