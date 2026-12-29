@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { ColorService, DatasetOptions, DatasetService, LocalStorage } from '@helgoland/core';
 
+import { hasInternalId, loadPersistedArray, loadPersistedIds } from './../../persisted-dataset-state';
+
 const TRAJECTORY_IDS_PARAM = 'trajectory-ids';
 const TRAJECTORY_OPTIONS_PARAM = 'trajectory-options';
 
@@ -25,8 +27,9 @@ export class TrajectoriesService extends DatasetService<DatasetOptions> {
     }
 
     protected loadState() {
-        this.datasetIds = this.localStorage.loadArray<string>(TRAJECTORY_IDS_PARAM) || [];
-        const datasetOptions = this.localStorage.loadArray<DatasetOptions>(TRAJECTORY_OPTIONS_PARAM) || [];
-        datasetOptions.forEach(e => this.datasetOptions.set(e.internalId, e));
+        this.datasetIds = loadPersistedIds(this.localStorage, TRAJECTORY_IDS_PARAM);
+        loadPersistedArray<DatasetOptions>(this.localStorage, TRAJECTORY_OPTIONS_PARAM)
+            .filter(hasInternalId)
+            .forEach(e => this.datasetOptions.set(e.internalId, e));
     }
 }

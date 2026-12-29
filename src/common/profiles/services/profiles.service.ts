@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { ColorService, DatasetService, LocalStorage, TimedDatasetOptions } from '@helgoland/core';
 
+import { hasInternalId, loadPersistedArray, loadPersistedIds } from './../../persisted-dataset-state';
+
 const PROFILES_OPTIONS_CACHE_PARAM = 'profilesOptions';
 const PROFILES_IDS_CACHE_PARAM = 'profilesIds';
 
@@ -39,9 +41,10 @@ export class ProfilesService extends DatasetService<Array<TimedDatasetOptions>> 
     }
 
     protected loadState(): void {
-        const options = this.localStorage.loadArray<Array<TimedDatasetOptions>>(PROFILES_OPTIONS_CACHE_PARAM) || [];
-        options.forEach(e => this.datasetOptions.set(e[0].internalId, e));
-        this.datasetIds = this.localStorage.loadArray<string>(PROFILES_IDS_CACHE_PARAM) || [];
+        loadPersistedArray<Array<TimedDatasetOptions>>(this.localStorage, PROFILES_OPTIONS_CACHE_PARAM)
+            .filter(e => Array.isArray(e) && e.length > 0 && hasInternalId(e[0]))
+            .forEach(e => this.datasetOptions.set(e[0].internalId, e));
+        this.datasetIds = loadPersistedIds(this.localStorage, PROFILES_IDS_CACHE_PARAM);
     }
 
     public removeDatasetOptions(options: TimedDatasetOptions) {
